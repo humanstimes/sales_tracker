@@ -1,0 +1,22 @@
+name: sales_tracker
+description: A Flutter application for tracking sales leads.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ">=2.12.0 <3.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  get:
+  hive: ^2.0.0
+  hive_flutter: ^1.0.0
+  excel: ^2.0.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
