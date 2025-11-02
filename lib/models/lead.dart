@@ -1,3 +1,47 @@
+// import 'lead_comment.dart';
+
+// class Lead {
+//   String custName;
+//   String custNumber;
+//   String leadId;
+//   String label;
+//   DateTime? reminderDateTime;
+//   List<LeadComment>? comments;
+
+//   Lead({
+//     required this.custName,
+//     required this.custNumber,
+//     required this.leadId,
+//     required this.label,
+//     this.reminderDateTime,
+//     this.comments,
+//   });
+
+//   factory Lead.fromJson(Map<String, dynamic> json) {
+//     return Lead(
+//       custName: json['custName'] ?? '',
+//       custNumber: json['custNumber'] ?? '',
+//       leadId: json['leadId'] ?? '',
+//       label: json['label'] ?? 'Follow up',
+//       reminderDateTime: json['reminderDateTime'] != null
+//           ? DateTime.parse(json['reminderDateTime'])
+//           : null,
+//       comments: (json['comments'] as List?)
+//           ?.map((c) => LeadComment.fromJson(c))
+//           .toList(),
+//     );
+//   }
+
+//   Map<String, dynamic> toJson() => {
+//     'custName': custName,
+//     'custNumber': custNumber,
+//     'leadId': leadId,
+//     'label': label,
+//     'reminderDateTime': reminderDateTime?.toIso8601String(),
+//     'comments': comments?.map((c) => c.toJson()).toList(),
+//   };
+// }
+
 class Lead {
   String custName;
   int custNumber;

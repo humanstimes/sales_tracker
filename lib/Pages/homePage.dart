@@ -1,7 +1,210 @@
+// import 'package:flutter/material.dart';
+// import 'package:get/get.dart';
+// import '../../controllers/lead_controller.dart';
+// import '../../helpers/homepage_helper.dart';
+// import '../../models/lead.dart';
+// import '../widgets/lead_tile_widget.dart';
+// import '../widgets/text_widget.dart';
+// import '../widgets/banner_ad_widget.dart';
+// import 'package:intl/intl.dart';
+
+// class HomePageView extends StatefulWidget {
+//   const HomePageView({super.key});
+
+//   @override
+//   State<HomePageView> createState() => _HomePageViewState();
+// }
+
+// class _HomePageViewState extends State<HomePageView> {
+//   final LeadController controller = Get.put(LeadController());
+//   final HomePageHelper helper = HomePageHelper();
+//   final TextEditingController commentController = TextEditingController();
+//   String selectedLabel = 'Follow up';
+//   String searchQuery = '';
+
+//   @override
+//   void dispose() {
+//     commentController.dispose();
+//     super.dispose();
+//   }
+
+//   @override
+//   Widget build(BuildContext context) {
+//     final labels = ['Follow up', 'Booked', 'Interested', 'FOS', 'Referral'];
+
+//     return Scaffold(
+//       appBar: AppBar(
+//         title: const Text('Sales Tracker'),
+//         actions: [
+//           IconButton(
+//             icon: const Icon(Icons.download),
+//             onPressed: controller.exportAndShareExcel,
+//             tooltip: 'Export to Excel',
+//           ),
+//           IconButton(
+//             icon: const Icon(Icons.add),
+//             onPressed: () => helper.showForm(context, controller),
+//             tooltip: 'Add Lead',
+//           ),
+//         ],
+//         bottom: PreferredSize(
+//           preferredSize: const Size.fromHeight(56),
+//           child: Padding(
+//             padding: const EdgeInsets.all(8.0),
+//             child: TextField(
+//               decoration: const InputDecoration(
+//                 hintText: 'Search by name or lead ID',
+//                 prefixIcon: Icon(Icons.search),
+//                 border: OutlineInputBorder(),
+//               ),
+//               onChanged: (v) => setState(() => searchQuery = v.trim()),
+//             ),
+//           ),
+//         ),
+//       ),
+//       body: Column(
+//         children: [
+//           SingleChildScrollView(
+//             scrollDirection: Axis.horizontal,
+//             child: Row(
+//               children: labels.map((lbl) {
+//                 return Padding(
+//                   padding: const EdgeInsets.symmetric(horizontal: 4),
+//                   child: ChoiceChip(
+//                     label: TextWidget(text: lbl),
+//                     selected: selectedLabel == lbl,
+//                     onSelected: (_) => setState(() => selectedLabel = lbl),
+//                   ),
+//                 );
+//               }).toList(),
+//             ),
+//           ),
+//           Expanded(
+//             child: Obx(() {
+//               final leads = selectedLabel == 'Follow up'
+//                   ? controller.followUpLeads
+//                   : controller.leads.where((lead) {
+//                       final matchesLabel = lead.label == selectedLabel;
+//                       final matchesSearch = searchQuery.isEmpty ||
+//                           lead.custName
+//                               .toLowerCase()
+//                               .contains(searchQuery.toLowerCase()) ||
+//                           lead.leadId.contains(searchQuery);
+//                       return matchesLabel && matchesSearch;
+//                     }).toList();
+
+//               if (leads.isEmpty) {
+//                 return const Center(child: TextWidget(text: 'No leads found.'));
+//               }
+
+//               return ListView.builder(
+//                 itemCount: leads.length,
+//                 itemBuilder: (context, i) {
+//                   final lead = leads[i];
+//                   return LeadTileWidget(
+//                     lead: lead,
+//                     helper: helper,
+//                     onCommentTap: () => _showCommentsSheet(lead),
+//                     onReminderTap: () => _pickReminder(lead),
+//                   );
+//                 },
+//               );
+//             }),
+//           ),
+//           const BannerAdWidget(),
+//         ],
+//       ),
+//     );
+//   }
+
+//   void _showCommentsSheet(Lead lead) {
+//     commentController.clear();
+//     final comments = lead.comments ?? [];
+
+//     showModalBottomSheet(
+//       context: context,
+//       isScrollControlled: true,
+//       builder: (_) => SizedBox(
+//         height: 400,
+//         child: Column(
+//           children: [
+//             Expanded(
+//               child: ListView(
+//                 children: comments.reversed.map((c) {
+//                   return ListTile(
+//                     title: Text(c.text, style: const TextStyle(fontSize: 18)),
+//                     subtitle: Text(c.dateTime),
+//                   );
+//                 }).toList(),
+//               ),
+//             ),
+//             Row(
+//               children: [
+//                 Expanded(
+//                   child: TextField(
+//                     controller: commentController,
+//                     decoration: const InputDecoration(
+//                       hintText: 'Add a comment',
+//                       border: OutlineInputBorder(),
+//                     ),
+//                     maxLines: 3,
+//                   ),
+//                 ),
+//                 IconButton(
+//                   icon: const Icon(Icons.send, color: Colors.blue),
+//                   onPressed: () {
+//                     if (commentController.text.trim().isEmpty) return;
+//                     lead.comments = (lead.comments ?? [])
+//                       ..add(
+//                         LeadComment(
+//                           text: commentController.text.trim(),
+//                           dateTime: DateFormat('yyyy-MM-dd HH:mm:ss')
+//                               .format(DateTime.now()),
+//                         ),
+//                       );
+//                     controller.saveLeads();
+//                     Get.back();
+//                   },
+//                 )
+//               ],
+//             ),
+//           ],
+//         ),
+//       ),
+//     );
+//   }
+
+//   Future<void> _pickReminder(Lead lead) async {
+//     final date = await showDatePicker(
+//       context: context,
+//       initialDate: DateTime.now(),
+//       firstDate: DateTime.now(),
+//       lastDate: DateTime(2100),
+//     );
+//     if (date == null) return;
+
+//     final time = await showTimePicker(
+//       context: context,
+//       initialTime: TimeOfDay.now(),
+//     );
+//     if (time == null) return;
+
+//     final reminder = DateTime(date.year, date.month, date.day, time.hour, time.minute);
+//     controller.setReminder(lead, reminder);
+//   }
+// }
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+import 'package:sales_tracker/Pages/drawer_page.dart';
+import 'package:sales_tracker/Widgets/app_bar_widget.dart';
+import 'package:sales_tracker/Widgets/banner_ad.dart';
+import 'package:sales_tracker/Widgets/dimension.dart';
+import 'package:sales_tracker/Widgets/list_tile_widget.dart';
+import 'package:sales_tracker/Widgets/textWidget.dart';
 import 'package:sales_tracker/class/homeScreenHelper.dart';
+import 'package:sales_tracker/helper/coin_helper.dart';
 import 'package:sales_tracker/models/lead.dart';
 import '../controllers/leadController.dart';
 
@@ -37,51 +240,56 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Sales Tracker'),
-        actions: [
-          IconButton(
-            icon: Icon(Icons.download),
-            onPressed: () {
-              // controller.exportToExcel();
-              controller.exportAndShareExcel();
-            },
-            tooltip: 'Export to Excel',
-          ),
-          IconButton(
-            icon: Icon(Icons.add),
-            onPressed: () {
-              // Show add lead form
-              helper.showForm(context, controller);
-            },
-            tooltip: 'Add Lead',
-          ),
-        ],
-        bottom: PreferredSize(
-          preferredSize: Size.fromHeight(56),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: TextField(
-              decoration: InputDecoration(
-                hintText: 'Search by name or lead ID',
-                prefixIcon: Icon(Icons.search),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                contentPadding: EdgeInsets.zero,
-              ),
-              onChanged: (value) {
-                setState(() {
-                  searchQuery = value.trim();
-                });
-              },
-            ),
-          ),
-        ),
+      drawer: Drawers(),
+      appBar: PreferredSize(
+        preferredSize: Size.fromHeight(D.h100),
+        child: AppBarWidget(title: "Sales Tracker", searchQuery: searchQuery),
       ),
+      // appBar: AppBar(
+      //   title: Text('Sales Tracker'),
+      //   actions: [
+      //     IconButton(
+      //       icon: Icon(Icons.download),
+      //       onPressed: () {
+      //         // controller.exportToExcel();
+      //         controller.exportAndShareExcel();
+      //       },
+      //       tooltip: 'Export to Excel',
+      //     ),
+      //     IconButton(
+      //       icon: Icon(Icons.add),
+      //       onPressed: () {
+      //         // Show add lead form
+      //         helper.showForm(context, controller);
+      //       },
+      //       tooltip: 'Add Lead',
+      //     ),
+      //   ],
+      //   bottom: PreferredSize(
+      //     preferredSize: Size.fromHeight(56),
+      //     child: Padding(
+      //       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      //       child: TextField(
+      //         decoration: InputDecoration(
+      //           hintText: 'Search by name or lead ID',
+      //           prefixIcon: Icon(Icons.search),
+      //           border: OutlineInputBorder(
+      //             borderRadius: BorderRadius.circular(D.h8),
+      //           ),
+      //           contentPadding: EdgeInsets.zero,
+      //         ),
+      //         onChanged: (value) {
+      //           setState(() {
+      //             searchQuery = value.trim();
+      //           });
+      //         },
+      //       ),
+      //     ),
+      //   ),
+      // ),
       body: Column(
         children: [
-          SizedBox(height: 8),
+          SizedBox(height: D.h8),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(
@@ -89,7 +297,7 @@ class _HomePageState extends State<HomePage> {
                 return Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 4.0),
                   child: ChoiceChip(
-                    label: Text(lbl),
+                    label: TextWidget(text: lbl),
                     selected: selectedLabel == lbl,
                     onSelected: (selected) {
                       setState(() {
@@ -101,7 +309,7 @@ class _HomePageState extends State<HomePage> {
               }).toList(),
             ),
           ),
-          SizedBox(height: 8),
+          SizedBox(height: D.h8),
           Expanded(
             child: Obx(() {
               List<Lead> filteredLeads;
@@ -121,7 +329,7 @@ class _HomePageState extends State<HomePage> {
               }
 
               if (filteredLeads.isEmpty) {
-                return Center(child: Text('No leads found.'));
+                return Center(child: TextWidget(text: 'No leads found.'));
               }
               return ListView.builder(
                 itemCount: filteredLeads.length,
@@ -133,7 +341,7 @@ class _HomePageState extends State<HomePage> {
 
                   final latestComment = comments.isNotEmpty
                       ? comments.last
-                      : null;
+                      : LeadComment(text: "No comments yet.", dateTime: "");
 
                   return GestureDetector(
                     onLongPress: () =>
@@ -150,102 +358,36 @@ class _HomePageState extends State<HomePage> {
                         horizontal: 10.0,
                         vertical: 6.0,
                       ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          ListTile(
-                            title: Row(
-                              children: [
-                                Text(
-                                  lead.reminderDateTime != null
-                                      ? "${lead.custName} [ Reminder : ${DateFormat('dd/MM/yyyy -- HH:mm').format(lead.reminderDateTime!)} ]"
-                                      : '${lead.custName}',
-                                  style: TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.bold,
-                                    color: lead.reminderDateTime != null
-                                        ? Colors.green
-                                        : Colors.black,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            subtitle: Text(
-                              'Number: ${lead.custNumber}\nLead ID: ${lead.leadId}',
-                            ),
-                            trailing: Row(
-                              //mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                IconButton(
-                                  icon: Icon(
-                                    Icons.call,
-                                    color: Colors.green,
-                                    size: 30,
-                                  ),
-                                  onPressed: () {
-                                    // Call logic
-                                    helper.callLead(context, lead);
-                                  },
-                                ), //whatsapp button
-                                InkWell(
-                                  onTap: () {
-                                    helper.whatsappLead(context, lead);
-                                  },
-                                  child: Container(
-                                    child: Image.asset(
-                                      'assets/image.png',
-                                      height: 30,
-                                      width: 30,
-                                    ),
-                                  ),
-                                ), // Set Reminder button
-                                IconButton(
-                                  icon: Icon(
-                                    Icons.timer,
-                                    size: 30,
-                                    color: Colors.blue,
-                                  ),
-                                  onPressed: () {
-                                    _pickReminder(lead);
-                                  },
-                                ),
-                              ],
-                            ),
-                          ),
-                          GestureDetector(
-                            onTap: () {
-                              if (comments.isNotEmpty) {
-                                commentSheet(lead, comments);
-                              }
+                      child: ListTileWidget(
+                        callTap: () {
+                          AdCoinHelper.handleAdOrCoin(
+                            context: context,
+                            onAction: () {
+                              helper.callLead(context, lead);
                             },
-                            child: Card(
-                              color: Colors.blue.shade100,
-                              margin: EdgeInsets.all(10),
-                              child: Padding(
-                                padding: const EdgeInsets.all(8.0),
-                                child: latestComment == null
-                                    ? Text('No comments yet.')
-                                    : Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(latestComment.text),
-                                          SizedBox(height: 4),
-                                          Text(
-                                            latestComment.dateTime,
-                                            style: TextStyle(
-                                              fontSize: 12,
-                                              color: Colors.grey,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                              ),
-                            ),
-                          ),
-                        ],
+                          );
+                        },
+                        cmtTap: () {
+                          commentSheet(lead, comments);
+                        },
+                        latestcomment: latestComment,
+                        cus_name: lead.custName,
+                        mob_num: lead.custNumber.toString(),
+                        reminder: lead.reminderDateTime,
+                        remiTap: () {
+                          _pickReminder(lead);
+                        },
+                        msgTap: () {
+                          AdCoinHelper.handleAdOrCoin(
+                            context: context,
+                            onAction: () {
+                              helper.whatsappLead(context, lead);
+                            },
+                          );
+                        },
+                        lead_id: lead.leadId.toString(),
+                        commentText: latestComment?.text,
+                        commentTime: latestComment?.dateTime,
                       ),
                     ),
                   );
@@ -253,6 +395,7 @@ class _HomePageState extends State<HomePage> {
               );
             }),
           ),
+          BannerAdWidget(),
         ],
       ),
     );
@@ -264,36 +407,32 @@ class _HomePageState extends State<HomePage> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true, // ✅ good practice for keyboard
-      builder: (context) => Container(
-        height: 400,
-        width: double.infinity,
+      builder: (context) => Expanded(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Comments List
-            Expanded(
-              child: ListView(
-                padding: EdgeInsets.all(16),
-                children: comments.reversed
-                    .map(
-                      (c) => ListTile(
-                        title: Text(
-                          c.text,
-                          style: TextStyle(
-                            fontSize: 20,
-                            color: Colors.black,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        subtitle: Text(
-                          c.dateTime,
-                          style: TextStyle(fontSize: 12, color: Colors.grey),
+            ListView(
+              padding: EdgeInsets.all(16),
+              children: comments.reversed
+                  .map(
+                    (c) => ListTile(
+                      title: Text(
+                        c.text,
+                        style: TextStyle(
+                          fontSize: 20,
+                          color: Colors.black,
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
-                    )
-                    .toList(),
-              ),
+                      subtitle: Text(
+                        c.dateTime,
+                        style: TextStyle(fontSize: 12, color: Colors.grey),
+                      ),
+                    ),
+                  )
+                  .toList(),
             ),
 
             // Input Row
@@ -321,7 +460,7 @@ class _HomePageState extends State<HomePage> {
                       final newComment = LeadComment(
                         text: commentController.text.trim(),
                         dateTime: DateFormat(
-                          'yyyy-MM-dd HH:mm:ss',
+                          'dd-MM-yyyy HH:mm',
                         ).format(DateTime.now()),
                       );
 
@@ -514,7 +653,7 @@ class _HomePageState extends State<HomePage> {
 //                             color: Colors.blue.shade100,
 //                             child: Padding(
 //                               padding: const EdgeInsets.all(8.0),
-//                               child: Text(lead.comment),
+//                               child: Text(lead.comments.toString()),
 //                             ),
 //                             margin: EdgeInsets.all(10),
 //                           ),

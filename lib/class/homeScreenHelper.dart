@@ -188,7 +188,7 @@ class HomePageHelper {
             onTap: () async {
               Navigator.pop(context);
               controller.leads.removeAt(controller.leads.indexOf(lead));
-              await controller.saveLeads();
+              controller.saveLeads();
               controller.leads.refresh();
             },
           ),
@@ -211,7 +211,9 @@ class HomePageHelper {
   void whatsappLead(BuildContext context, Lead lead) async {
     final phone = lead.custNumber.toString();
     final message = Uri.encodeComponent("Hello");
-    final Uri whatsappUri = Uri.parse("https://wa.me/$phone?text=$message");
+    final Uri whatsappUri = Uri.parse(
+      "https://api.whatsapp.com/send?phone=91$phone&text=$message",
+    );
     if (await canLaunchUrl(whatsappUri)) {
       await launchUrl(whatsappUri, mode: LaunchMode.externalApplication);
     } else {

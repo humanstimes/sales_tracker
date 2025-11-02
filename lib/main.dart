@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:sales_tracker/Auth/auth_page.dart';
-import 'Pages/homePage.dart';
+import 'package:sales_tracker/Pages/splash_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -14,7 +13,7 @@ class SalesTrackerApp extends StatelessWidget {
     return GetMaterialApp(
       title: 'Sales Tracker',
       theme: ThemeData(primarySwatch: Colors.blue, useMaterial3: true),
-      home: AuthPage(),
+      home: SplashScreen(),
       debugShowCheckedModeBanner: false,
     );
   }

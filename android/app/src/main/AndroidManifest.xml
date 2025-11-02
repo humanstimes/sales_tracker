@@ -4,6 +4,12 @@
         android:label="Sales Tracker"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
+        
+        <!-- ✅ AdMob App ID (yours) -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="ca-app-pub-9137033803796920~3060467784" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true"
