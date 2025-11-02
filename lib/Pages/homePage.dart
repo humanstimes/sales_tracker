@@ -5,6 +5,9 @@ import 'package:sales_tracker/class/homeScreenHelper.dart';
 import 'package:sales_tracker/models/lead.dart';
 import '../controllers/leadController.dart';
 
+//git branch -M main
+//git push -u origin main
+
 class HomePage extends StatefulWidget {
   @override
   State<HomePage> createState() => _HomePageState();
@@ -132,98 +135,118 @@ class _HomePageState extends State<HomePage> {
                       ? comments.last
                       : null;
 
-                  return Card(
-                    color: lead.label == 'Booked'
-                        ? Colors.green.shade100
-                        : lead.label == 'Interested'
-                        ? Colors.blue.shade100
-                        : lead.label == 'FOS'
-                        ? Colors.orange.shade100
-                        : Colors.purple.shade100,
-                    margin: EdgeInsets.symmetric(
-                      horizontal: 10.0,
-                      vertical: 6.0,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        ListTile(
-                          title: Row(
-                            children: [
-                              Text(
-                                lead.reminderDateTime != null
-                                    ? "${lead.custName} [ Reminder : ${DateFormat('dd/MM/yyyy -- HH:mm').format(lead.reminderDateTime!)} ]"
-                                    : '${lead.custName}',
-                                style: TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.bold,
-                                  color: lead.reminderDateTime != null
-                                      ? Colors.green
-                                      : Colors.black,
+                  return GestureDetector(
+                    onLongPress: () =>
+                        helper.showLeadOptions(context, controller, lead),
+                    child: Card(
+                      color: lead.label == 'Booked'
+                          ? Colors.green.shade100
+                          : lead.label == 'Interested'
+                          ? Colors.blue.shade100
+                          : lead.label == 'FOS'
+                          ? Colors.orange.shade100
+                          : Colors.purple.shade100,
+                      margin: EdgeInsets.symmetric(
+                        horizontal: 10.0,
+                        vertical: 6.0,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          ListTile(
+                            title: Row(
+                              children: [
+                                Text(
+                                  lead.reminderDateTime != null
+                                      ? "${lead.custName} [ Reminder : ${DateFormat('dd/MM/yyyy -- HH:mm').format(lead.reminderDateTime!)} ]"
+                                      : '${lead.custName}',
+                                  style: TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.bold,
+                                    color: lead.reminderDateTime != null
+                                        ? Colors.green
+                                        : Colors.black,
+                                  ),
                                 ),
-                              ),
-                            ],
-                          ),
-                          subtitle: Text(
-                            'Number: ${lead.custNumber}\nLead ID: ${lead.leadId}',
-                          ),
-                          trailing: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              IconButton(
-                                icon: Icon(Icons.call, color: Colors.green),
-                                onPressed: () {
-                                  // Call logic
-                                },
-                              ),
-                              IconButton(
-                                icon: Icon(Icons.chat, color: Colors.teal),
-                                onPressed: () {
-                                  // WhatsApp logic
-                                },
-                              ), // Set Reminder button
-                              IconButton(
-                                icon: Icon(Icons.timer),
-                                onPressed: () {
-                                  _pickReminder(lead);
-                                },
-                              ),
-                            ],
-                          ),
-                        ),
-                        GestureDetector(
-                          onTap: () {
-                            if (comments.isNotEmpty) {
-                              commentSheet(lead, comments);
-                            }
-                          },
-                          child: Card(
-                            color: Colors.blue.shade100,
-                            margin: EdgeInsets.all(10),
-                            child: Padding(
-                              padding: const EdgeInsets.all(8.0),
-                              child: latestComment == null
-                                  ? Text('No comments yet.')
-                                  : Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(latestComment.text),
-                                        SizedBox(height: 4),
-                                        Text(
-                                          latestComment.dateTime,
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            color: Colors.grey,
-                                          ),
-                                        ),
-                                      ],
+                              ],
+                            ),
+                            subtitle: Text(
+                              'Number: ${lead.custNumber}\nLead ID: ${lead.leadId}',
+                            ),
+                            trailing: Row(
+                              //mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                IconButton(
+                                  icon: Icon(
+                                    Icons.call,
+                                    color: Colors.green,
+                                    size: 30,
+                                  ),
+                                  onPressed: () {
+                                    // Call logic
+                                    helper.callLead(context, lead);
+                                  },
+                                ), //whatsapp button
+                                InkWell(
+                                  onTap: () {
+                                    helper.whatsappLead(context, lead);
+                                  },
+                                  child: Container(
+                                    child: Image.asset(
+                                      'assets/image.png',
+                                      height: 30,
+                                      width: 30,
                                     ),
+                                  ),
+                                ), // Set Reminder button
+                                IconButton(
+                                  icon: Icon(
+                                    Icons.timer,
+                                    size: 30,
+                                    color: Colors.blue,
+                                  ),
+                                  onPressed: () {
+                                    _pickReminder(lead);
+                                  },
+                                ),
+                              ],
                             ),
                           ),
-                        ),
-                      ],
+                          GestureDetector(
+                            onTap: () {
+                              if (comments.isNotEmpty) {
+                                commentSheet(lead, comments);
+                              }
+                            },
+                            child: Card(
+                              color: Colors.blue.shade100,
+                              margin: EdgeInsets.all(10),
+                              child: Padding(
+                                padding: const EdgeInsets.all(8.0),
+                                child: latestComment == null
+                                    ? Text('No comments yet.')
+                                    : Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(latestComment.text),
+                                          SizedBox(height: 4),
+                                          Text(
+                                            latestComment.dateTime,
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              color: Colors.grey,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   );
                 },

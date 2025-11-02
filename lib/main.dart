@@ -14,7 +14,7 @@ class SalesTrackerApp extends StatelessWidget {
     return GetMaterialApp(
       title: 'Sales Tracker',
       theme: ThemeData(primarySwatch: Colors.blue, useMaterial3: true),
-      home: HomePage(),
+      home: AuthPage(),
       debugShowCheckedModeBanner: false,
     );
   }
